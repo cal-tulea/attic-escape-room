@@ -59,10 +59,11 @@ small{display:block;font-size:14px;color:#6d4a52;margin-top:6px}
 @media(max-height:560px){header p{min-height:0}.q{grid-template-columns:130px 1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1 id="room">The way out of the attic</h1><p id="goal" aria-live="polite">The rooms are on their way</p></header>
+<header><h1 id="room">The way out of the attic</h1><p id="goal" aria-live="polite">Loading the rooms</p></header>
 <button id="mute" aria-label="Sound on or off" aria-pressed="false"></button>
-<div id="stage"><div id="fade"></div></div>
-<nav><div id="rooms" aria-hidden="true"></div><div id="slots" style="display:contents"></div><button id="main" disabled>Start</button></nav>
+<div id="stage"><p id="help" hidden>W A S D to walk. Arrow keys or drag to look around. Click anything.</p><div id="fade"></div></div>
+<nav><div id="rooms" aria-hidden="true"></div><div id="slots" style="display:contents"></div><button id="main"></button></nav>
 <dialog id="dlg" aria-labelledby="ttl"><button id="x" aria-label="Close">×</button><div id="in"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="hunt.js"></script>
 </body></html>
