@@ -20,7 +20,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #mute svg{width:22px;display:block;margin:auto}
 #stage{position:relative;overflow:hidden;touch-action:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#flat{position:absolute;inset:0;transform:scale(1.02);transition:transform .25s ease-out;cursor:grab}
+#flat img{position:absolute;width:100%;height:100%;display:block}
+#flat button{position:absolute;border-radius:6px;transition:background .2s}#flat button:hover{background:#ffe9a833;box-shadow:0 0 0 3px var(--gold)}
+#flat .got{background:#1f4a3799}#flat b{display:grid;place-items:center;margin:auto;height:62%;aspect-ratio:1;max-width:90%;border-radius:50%;background:var(--gold);color:var(--ink);font:700 clamp(20px,5vh,44px) "Bodoni Moda",serif}
 #shout{position:absolute;left:50%;top:9%;translate:-50% 0;margin:0;padding:14px 24px;max-width:min(720px,92%);width:max-content;text-align:center;border-radius:22px;background:#fff;color:#4a1050;font:600 clamp(19px,3.4vh,30px)/1.25 Jost,sans-serif;pointer-events:none;animation:bop .35s;box-shadow:0 0 0 5px #ff7ab8}#shout[hidden]{display:none}@keyframes bop{0%{transform:scale(.4) rotate(-6deg)}70%{transform:scale(1.1)}}
+#flat .dance{animation:hue .5s infinite alternate ease-in-out}@keyframes hue{from{filter:brightness(.88) saturate(1)}to{filter:brightness(1.12) saturate(1.35)}}
 #help{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:20px;background:#22050ecc;pointer-events:none;width:max-content;max-width:92%;text-align:center}#help[hidden]{display:none}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s}
 #fade.on{opacity:1}
@@ -69,5 +74,6 @@ small{display:block;font-size:14px;color:#6d4a52;margin-top:6px}
 <nav><div id="rooms" aria-hidden="true"></div><div id="slots" style="display:contents"></div><button id="main"></button></nav>
 <dialog id="dlg" aria-labelledby="ttl"><button id="x" aria-label="Close">×</button><div id="in"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="shots.js"></script>
 <script src="hunt.js"></script>
 </body></html>
