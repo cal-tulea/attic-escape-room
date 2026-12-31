@@ -9,7 +9,14 @@ const rooms=[
  {a:'ELENA',k:1,d:'elena',m:['Plot twist','____\'s a vampire'],c:'She drowned, and then she got hungry. Who?',h:['Her brother is Jeremy.','Surname Gilbert.'],w:'And the show was never the same.'},
  {a:'KURTOS',ok:['KURTOSH'],k:0,d:'kurtos',m:['Damon wanted','one more ____'],c:'Eats humans. Asked for this instead.',h:['Hungarian and sweet.','A chimney you can eat. ____ kalács.'],w:'Even vampires have a sweet tooth.'},
  {a:'STEFAN',k:0,d:'pled',m:['The cosiest blanket','has ____ on it'],c:'Whose face is on the blanket?',h:['The one who is love.','Elena is shouting it right now.'],w:'Limited edition. Machine washable.'},
- {a:'BULGARIA',k:1,d:'kath',m:['Katerina Petrova','from where?'],c:'Before she was Katherine Pierce, where was she from?',h:['A country on the Black Sea.','Capital: Sofia.'],w:'She did not go back often.'}]}];
+ {a:'BULGARIA',k:1,d:'kath',m:['Katerina Petrova','from where?'],c:'Before she was Katherine Pierce, where was she from?',h:['A country on the Black Sea.','Capital: Sofia.'],w:'She did not go back often.'}]},
+{n:'The kill room',word:'TABLE',lock:'It has four legs, and in this room everything happens on it.',won:'Correct. Now find where he hides his trophies.',goal:'He hides the blood slides in something that keeps Miami cool. Find it.',scrap:'PAR',spot:'ac',
+ q:[
+ {a:'BUTLER',k:0,d:'badge',m:['Hi, my name is','Kyle ____'],c:'The family man alias.',h:['He used it to get close to a killer.','He would also open the door and bring you tea.'],w:'Nobody checked his ID. Not once.'},
+ {a:'DOAKES',k:4,d:'doakes',m:['SURPRISE','____ MENTIONED'],c:'He never trusted the lab guy. Who?',h:['The only one who knew.','Sergeant James ____.'],w:'All capitals, as he deserves.'},
+ {a:'DEBRA',ok:['DEB'],k:4,d:'deb',m:['Every sentence','contains a swear word'],c:'Dexter\'s sister. Full first name.',h:['Officer, then detective, then lieutenant Morgan.','Deb, for short.'],w:'She would love your vocabulary.'},
+ {a:'SLICE OF LIFE',k:1,d:'boat',m:['Nothing suspicious','about this boat'],c:'What is written on the back of it? Three words.',h:['A pun about cutting.','____ of life.'],w:'Subtle, Dexter.'},
+ {a:'TRINITY',k:0,d:'trinity',m:['Suburban dad','by day'],c:'Season four. What do they call this killer?',h:['He always kills in threes.','Father, Son and Holy Spirit.'],w:'The best season. No discussion.'}]}];
 const FINAL='MIDNIGHTPARTY';
 const wrong=['Nope.','Bold guess.','The raven is laughing at you.','So close. Not really.','The ghost knew that one.'];
 const fresh=()=>({in:0,ok:[],won:[],sc:[],at:0,end:0});
@@ -137,6 +144,13 @@ function build(){
   const b=add(eg(.5),mat('#4b2314',{roughness:.35}),0,.32,0,c);b.rotation.x=-Math.PI/2;const l=add(eg(.1),mat('#6b3420',{roughness:.3}),0,.88,0,c);l.rotation.x=-Math.PI/2;box(.8,.03,.1,'#e9b95c',-.35,1.050,0,c,{metalness:.6,roughness:.3});box(.1,.03,.42,'#e9b95c',-.45,1.050,0,c,{metalness:.6,roughness:.3});box(.2,.3,.7,'#2a130c',-.8,.15,0,c);box(.2,.3,.6,'#2a130c',.8,.15,0,c);c.rotation.y=.12;if(!wide)c.scale.setScalar(.85);spot(c,'coffin');
   const cd=(x,z,h)=>{cyl(.17,.2,.06,'#b58a3a',x,.03,z,null,{metalness:.7,roughness:.3});cyl(.07,.08,h,'#f3e8d0',x,h/2+.05,z);const f=ball(.07,'#ffd27a',x,h+.17,z,null,{emissive:'#ffb040',emissiveIntensity:1.500});f.scale.y=1.8;f.castShadow=false;glow('#ff9d45',x,h+.4,z,.9,5,1)};cd(E-.6,1,1.500);cd(E-1.050,1.600,1);cd(-E+2.200,2.300,.7);
   const cr=G(wide?1.200:1.300,wide?1.080:.95,1.500);ball(.17,'#0d0d12',0,.17,0,cr).scale.set(1,.9,1.500);ball(.11,'#0d0d12',0,.36,.2,cr);const bk=add(new T.ConeGeometry(.045,.18,8),mat('#d99b32'),0,.35,.37,cr);bk.rotation.x=Math.PI/2;ball(.018,'#ff3030',.07,.4,.27,cr,{emissive:'#ff0000'});cr.rotation.y=.5;cr.userData.id='crow';cr.userData.act=()=>fx.crow();cr.userData.s=1;hits.push(cr)}
+ if(n==1){
+  tree(E-.95,.95,wide?.9:.75);const t=G(wide?-.3:-.5,0,1.700);box(2.700,.12,.95,'#d9dfe0',0,1,0,t,{metalness:.7,roughness:.25});for(const x of [-1.150,1.150])for(const z of [-.36,.36])cyl(.045,.045,1,'#9aa5a8',x,.5,z,t,{metalness:.8,roughness:.3});
+  const bd=add(new T.CylinderGeometry(.3,.26,2.100,20),mat('#e8f4f6',{transparent:true,opacity:.62,roughness:.1}),0,1.330,0,t);bd.rotation.z=Math.PI/2;ball(.25,'#c9883f',-1.050,1.330,0,t);for(const x of [-.6,0,.6])box(.12,.03,.7,'#ffffff',x,1.640,0,t,{transparent:true,opacity:.7});if(!wide)t.scale.setScalar(.8);
+  for(const s of [-1,1]){const p=add(new T.PlaneGeometry(2.300,H*.97,14,1),mat('#e9fbff',{transparent:true,opacity:.2,roughness:.05,side:T.DoubleSide,depthWrite:false}),s*(E-.55),H/2,3.100);p.rotation.y=s*.9;const a=p.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*7)*.12);p.castShadow=false}
+  const a=G(walk3?5.150:wide?E-2.700:1.100,walk3?3.350:1.950,.24);box(1.500,.62,.42,'#f2f0e8',0,0,0,a);for(let i=0;i<5;i++)box(1.300,.035,.02,'#8f9a9a',0,.17-i*.085,.22,a);ball(.03,'#50d487',.62,-.23,.22,a,{emissive:'#50d487',emissiveIntensity:1});if(!wide)a.scale.setScalar(.85);spot(a,'ac');
+  const dn=G(wide?-E+1.200:-1.900,0,wide?2.300:3);box(1,.7,.8,'#e8ecec',0,.35,0,dn);box(.8,.06,.6,'#f4b8c4',0,.74,0,dn);[['#f08aa5',-.2,-.1],['#7c4526',.17,-.12],['#f3d08a',0,.15]].forEach(([c,x,z])=>{const o=add(new T.TorusGeometry(.13,.065,12,24),mat(c),x,.84,z,dn);o.rotation.x=Math.PI/2});
+  box(.5,.02,.32,'#a5101f',wide?1.700:1.300,.012,2.600,null,{roughness:.1});cyl(.22,.22,.015,'#a5101f',wide?2.050:1.600,.01,2.850,null,{roughness:.1})}
  /* framed memes */
  const fw=walk3?2.450:wide?Math.min(2.050,W/5.750):1.640;R.q.forEach((q,i)=>{const g=G(0,0,.12);
   if(walk3){const side=i==0?-1:i==4?1:0;if(side){g.position.set(side*(E-.12),2.650,5);g.rotation.y=-side*Math.PI/2}else g.position.set((i-2)*2.950,2.950,.12)}else if(wide){g.position.x=(i-2)*(W/5.150);g.position.y=H-1.720+(i%2?.12:-.12);if(i==0||i==4){g.rotation.y=i?-.3:.3;g.position.z=.45}}else{g.position.x=i<3?(i-1)*1.920:(i-3.500)*2.050;g.position.y=H-(i<3?1.560:3.550)}
@@ -167,6 +181,7 @@ function build(){
    ['#8e1b32','#1f4a37','#8e1b32'].forEach((c,i)=>{box(.24,.5,.1,c,-.7+i*.7,1.800,-.52,f);box(.3,.14,.12,'#f6ead7',-.7+i*.7,2.020,-.52,f);box(.2,.16,.2,c,-.7+i*.7,1.560,-.58,f)});
    sign(3.600,2.700,D-.06,Math.PI,2.200,1.500,['Welcome to','Mystic Falls','Mind the brothers'],'#1f4a37','#f6ead7');sign(-E+.06,2.700,8,L_,1.500,1.900,['Vampires','must be','invited in'],'#f1e2c4','#5b1525')}
   else sc.fog=n==3?new T.FogExp2(new T.Color('#150b1e').convertSRGBToLinear(),.05):null;
+  if(n==1){sign(-3.900,2.800,D-.06,Math.PI,2.600,1.700,['Miami Metro','Homicide','Donuts on Fridays'],'#12395a','#ffffff');sign(-E+.06,2.700,8,L_,1.700,1.900,['Code','of','Harry','Don\'t get caught'],'#f4efe3','#a5101f');const k=G(3.900,0,D-.6);box(2.300,.9,.8,'#dfe6e6',0,.45,0,k);for(let i=0;i<6;i++){cyl(.1,.1,.34,['#d9463e','#4f9a96','#e9b95c'][i%3],-.85+i*.34,1.070,0,k,{transparent:true,opacity:.75,roughness:.1});}}
   grp.updateMatrixWorld(true);for(const o of grp.children){if(o.isLight||o.isPoints||(o.material&&o.material.transparent))continue;const b=new T.Box3().setFromObject(o);if(b.isEmpty())continue;const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<5&&d<5&&b.min.y<1.200&&b.max.y>.35)obs.push([b.min.x-.32,b.min.z-.32,b.max.x+.32,b.max.z+.32])}
  }else sc.fog=null;
  base=Math.max(H/2/Math.tan(cam.fov*Math.PI/360),W/2/(Math.tan(cam.fov*Math.PI/360)*r))*(wide?1.120:1.060);cam.updateProjectionMatrix();if(ren)ren.shadowMap.needsUpdate=true;
