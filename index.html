@@ -19,6 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #mute svg{width:22px;display:block;margin:auto}
 #stage{position:relative;overflow:hidden;touch-action:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#shout{position:absolute;left:50%;top:9%;translate:-50% 0;margin:0;padding:14px 24px;max-width:min(720px,92%);width:max-content;text-align:center;border-radius:22px;background:#fff;color:#4a1050;font:600 clamp(19px,3.4vh,30px)/1.25 Jost,sans-serif;pointer-events:none;animation:bop .35s;box-shadow:0 0 0 5px #ff7ab8}#shout[hidden]{display:none}@keyframes bop{0%{transform:scale(.4) rotate(-6deg)}70%{transform:scale(1.1)}}
 #help{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:20px;background:#22050ecc;pointer-events:none;width:max-content;max-width:92%;text-align:center}#help[hidden]{display:none}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s}
 #fade.on{opacity:1}
@@ -61,7 +62,7 @@ small{display:block;font-size:14px;color:#6d4a52;margin-top:6px}
 </style></head><body>
 <header><h1 id="room">The way out of the attic</h1><p id="goal" aria-live="polite">Loading the rooms</p></header>
 <button id="mute" aria-label="Sound on or off" aria-pressed="false"></button>
-<div id="stage"><p id="help" hidden>W A S D to walk. Arrow keys or drag to look around. Click anything.</p><div id="fade"></div></div>
+<div id="stage"><p id="help" hidden>W A S D to walk. Arrow keys or drag to look around. Click anything.</p><p id="shout" aria-live="polite" hidden></p><div id="fade"></div></div>
 <nav><div id="rooms" aria-hidden="true"></div><div id="slots" style="display:contents"></div><button id="main"></button></nav>
 <dialog id="dlg" aria-labelledby="ttl"><button id="x" aria-label="Close">×</button><div id="in"></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

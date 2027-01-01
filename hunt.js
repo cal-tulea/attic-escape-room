@@ -38,6 +38,11 @@ const rooms=[
  {a:'SHAKESPEARE',k:9,d:'bard',m:['To be or','not to be'],c:'Who wrote that?',h:['Hamlet, Macbeth, a lot of drama.','William.'],w:'Still on every reading list.'},
  {a:'WATERLOO',k:1,d:'napoleon',m:['____','was a bad day'],c:'An ABBA song, a Belgian town, and a bad day for this man.',h:['Napoleon lost here.','It won Eurovision in 1974.'],w:'Now it is stuck in your head.'},
  {a:'AIRPORT',k:3,d:'plane',m:['5 am at the','____'],c:'Where do you go to catch one of these?',h:['Security, gates, expensive water.','Air plus port.'],w:'You are three hours early. Well done.'}]}];
+const disco={n:'The afterparty',q:[]},roomOf=n=>n>4?disco:rooms[n];
+const neon=[['Who invited the skeleton','Robin','He invited himself','Sam'],['Is this song about soup','Sam','Every song is about soup','Robin'],['I dance like a folding chair','Robin','A very brave folding chair','Sam'],
+ ['One more song','Sam'],['The floor is glowing','Robin'],['I came for the cake','Sam','There is cake?','Robin'],['My socks are at the wrong party','Robin'],['I only know one dance move','Sam'],['Tell the moon we are busy','Robin'],
+ ['The snowman is overdressed','Sam'],['Nobody touch the big button','Robin']];
+const lines=['“I practised this in the kitchen”','“These are my serious dancing boots”','“Is the ball getting lower?”','“I was told there would be snacks”','“My other cape is at the cleaners”','“I have been awake since 1864”','“Spin me again”','“This is my cardio”'];
 const eggs={cake:['The cake','Two layers, six candles, zero calories, because it is made of cylinders. Make a wish.'],boots:['The boots','They have walked through every room in this attic and would like to sit down.'],gifts:['For you','No peeking until you have finished the last room.'],camera:['Action','Smile. The director says this take is the one.']};
 const FINAL='MIDNIGHTPARTY';
 const wrong=['Nope.','Bold guess.','The raven is laughing at you.','So close. Not really.','The ghost knew that one.'];
@@ -129,7 +134,7 @@ if(T)try{ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(de
 const mat=(c,o={})=>{const m=new T.MeshStandardMaterial({color:c,roughness:.75,...o});m.color.convertSRGBToLinear();m.emissive.convertSRGBToLinear();return m};
 let force=0;
 function build(){
- if(!live)return;const r=force||stage.clientWidth/Math.max(1,stage.clientHeight),n=S.at,walk3=!force||n==5,wide=walk3||r>1.05,R=rooms[n];cam.fov=walk3?(r>1?62:78):48;
+ if(!live)return;const r=force||stage.clientWidth/Math.max(1,stage.clientHeight),n=S.at,walk3=!force||n==5,wide=walk3||r>1.05,R=roomOf(n);cam.fov=walk3?(r>1?62:78):48;
  cam.aspect=r;H=walk3?5.2:wide?6:Math.min(9.6,Math.max(7,6/r));W=walk3?12:wide?Math.min(12.500,H*r*.97):6;
  if(grp){sc.remove(grp);grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
  grp=new T.Group();sc.add(grp);hits=[];flick=[];hot=null;const D=walk3?10:6.500;RD=D;anim=[];obs=[];
@@ -210,7 +215,7 @@ function build(){
   /* the door you came in by, and leave by */
   const dr=G(0,0,D-.1);box(2,3.500,.14,'#e9b95c',0,1.750,.02,dr);const hinge=new T.Group();hinge.position.set(.8,0,-.08);dr.add(hinge);const leaf=box(1.600,3.200,.12,n==1?'#7d8c8c':n==5?'#6a1f6e':'#1f4a37',-.8,1.600,0,hinge,{roughness:.4});for(const y of [.85,2.350])box(1.100,1.050,.05,n==1?'#93a3a3':'#2a6049',-.8,y,-.07,hinge);ball(.09,'#e9b95c',-1.420,1.500,-.13,hinge,{metalness:.7,roughness:.25});
   const wr=add(new T.TorusGeometry(.36,.11,10,26),mat('#2f7a4a'),-.8,2.350,-.16,hinge);for(let i=0;i<9;i++)ball(.055,i%2?'#d42a3c':'#e9b95c',-.8+Math.cos(i*.7)*.37,2.350+Math.sin(i*.7)*.37,-.26,hinge);
-  dr.userData={id:'door',act:()=>S.sc.includes(n)?(n<4?walk(n+1):front()):note('Locked',`<div class="card">${S.won.includes(n)?R.goal:'It wants five gold letters first. Look at the pictures.'}</div>`),s:1};hits.push(dr);doorLeaf=hinge;if(S.sc.includes(n))glow('#ffd98a',0,2,D-1.200,n==5?.3:1.300,5);
+  dr.userData={id:'door',act:()=>n==5?letter():S.sc.includes(n)?(n<4?walk(n+1):front()):note('Locked',`<div class="card">${S.won.includes(n)?R.goal:'It wants five gold letters first. Look at the pictures.'}</div>`),s:1};hits.push(dr);doorLeaf=hinge;if(S.sc.includes(n))glow('#ffd98a',0,2,D-1.200,n==5?.3:1.300,5);
   /* a sign or poster, drawn as text */
   const sign=(x,y,z,ry,w,h,lines,bg,ink,font='700 54px "Bodoni Moda",serif')=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,c.height);g.strokeStyle=ink;g.lineWidth=8;g.strokeRect(16,16,480,c.height-32);g.fillStyle=ink;g.textAlign='center';const lh=c.height/(lines.length+1);lines.forEach((t,i)=>{let z=+font.match(/(\d+)px/)[1];do{g.font=font.replace(/\d+px/,z+'px');z-=2}while(g.measureText(t).width>440);g.fillText(t,256,lh*(i+1)+z/3)});const q=G(x,y,z);q.rotation.y=ry;box(w+.14,h+.14,.08,'#5b3118',0,0,0,q);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t,roughness:.8}));p.position.z=.05;q.add(p);return q};
   const L_=Math.PI/2,big='400 74px Anton,Impact,sans-serif';
@@ -232,13 +237,36 @@ function build(){
   if(n==3){sign(-3.700,2.750,D-.06,Math.PI,2,2.500,['TONIGHT','THE','HORRORS','you are faster'],'#8e1226','#ffe9a8',big);sign(-E+.06,2.750,8,L_,1.700,2.200,['RULE','NUMBER','ONE','shhh'],'#f57fa8','#24132e',big);
    const gh=G(4.200,.35,D-1.400);const wh={roughness:.9,emissive:'#8f8fc0',emissiveIntensity:.35};ball(.5,'#f2f2fb',0,1.700,0,gh,wh);add(new T.CylinderGeometry(.5,.72,1.500,22),mat('#f2f2fb',wh),0,.95,0,gh);for(const x of [-.17,.17])ball(.085,'#14142a',x,1.780,-.44,gh);ball(.12,'#14142a',0,1.500,-.47,gh).scale.y=1.400;gh.userData={id:'ghost',s:1,act:()=>{fx.stab();boo=performance.now()}};hits.push(gh);anim.push(t=>{gh.position.y=.35+Math.sin(t/700)*.14;gh.rotation.y=Math.atan2(gh.position.x-me.x,gh.position.z-me.z);const u=(performance.now()-boo)/900;gh.scale.setScalar(u<1?1+Math.sin(u*Math.PI)*.8:1)})}
   if(n==4){sc.fog=null;[['Lisbon','bring','good shoes'],['Oslo','bring','two coats'],['Kyoto','bring','a camera']].forEach((l,i)=>{const q=sign([-4.700,-2.500,2.500][i],2.800+(i%2)*.2,D-.06,Math.PI,1.800,1.350,l,['#d98a5a','#f1d08a','#8fb8cf'][i],'#3a1a20');q.rotation.z=(i-1)*.06});sign(4.700,2.700,D-.06,Math.PI,1.700,1.900,['Wanted','The cat','for stealing','dinner'],'#f1e2c4','#8e1b32');sign(-E+.06,2.700,8,L_,1.700,1.900,['Travellers','welcome','wipe your feet'],'#1f4a37','#f6ead7')}
+  if(n==5){wn.visible=false;lamp.intensity=.12;lb.visible=false;tree(-5,1.100,1);tree(5,1.100,1);
+   const tiles=[];for(let x=0;x<10;x++)for(let z=0;z<8;z++){const m=new T.Mesh(new T.PlaneGeometry(1.040,1.040),new T.MeshBasicMaterial({color:'#000'}));m.rotation.x=-Math.PI/2;m.position.set((x-4.500)*1.100,.012,.95+z*1.100);grp.add(m);tiles.push([m,x,z])}
+   const db=G(0,4,4.700);cyl(.02,.02,1,'#888',0,1.050,0,db);const mb=new T.Mesh(new T.SphereGeometry(.72,26,18),new T.MeshStandardMaterial({color:'#ffffff',metalness:.75,roughness:.18,flatShading:true,emissive:'#8a86a8',emissiveIntensity:.35}));db.add(mb);
+   const lp=['#ff3d8a','#38b6ff','#ffd23d','#7dff6a'].map((c,i)=>glow(c,0,3.600,4.700,1.500,9));
+   const N2=150,dir=[];for(let i=0;i<N2;i++){const u=1-2*(i+.5)/N2;dir.push([Math.acos(u),i*2.39996])}
+   const col=new Float32Array(N2*3),cc=['#ff8ac0','#9ad8ff','#ffe58a','#b8ffa8','#ffffff'].map(c=>new T.Color(c));for(let i=0;i<N2;i++)cc[i%5].toArray(col,i*3);
+   const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d'),gr=gx.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'#fff');gr.addColorStop(.45,'#ffffffb0');gr.addColorStop(1,'#fff0');gx.fillStyle=gr;gx.fillRect(0,0,64,64);
+   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(new Float32Array(N2*3),3));sg.setAttribute('color',new T.BufferAttribute(col,3));const sp2=new T.Points(sg,new T.PointsMaterial({size:.34,map:new T.CanvasTexture(gc),vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));sp2.frustumCulled=false;grp.add(sp2);
+   const cf=dots(220,grp,(a,i)=>{a[i*3]=(Math.random()-.5)*W;a[i*3+1]=Math.random()*H;a[i*3+2]=Math.random()*(force?6:D)},'#ffffff',.075,.95);{const k=new Float32Array(660);for(let i=0;i<220;i++)cc[i%5].toArray(k,i*3);cf.geometry.setAttribute('color',new T.BufferAttribute(k,3));cf.material.vertexColors=true}
+   const hue=new T.Color();anim.push((t,d)=>{const b=calm?0:t/500,bt=Math.floor(b),k=calm?.5:1-(b%1);
+    for(const [m,x,z] of tiles){const on=(x*3+z*5+bt*(x%2?1:3))%4;hue.setHSL(((x*7+z*11+bt*2)%12)/12,.85,on==0?.18+.34*k:.1);m.material.color.copy(hue)}
+    mb.rotation.y=b*.35;mb.position.y=0;lp.forEach((l,i)=>{const a=b*.32+i*1.571;l.position.set(Math.cos(a)*3.900,3.300,4.700+Math.sin(a)*3.300);l.intensity=1+.9*k});
+    const p=sg.attributes.position;for(let i=0;i<N2;i++){const [th,ph]=dir[i],a=ph+b*.12,x=Math.sin(th)*Math.cos(a),y=Math.cos(th),z=Math.sin(th)*Math.sin(a);const q=Math.min(x>0?(W/2-.08)/x:x<0?-(W/2-.08)/x:99,y>0?(H-4-.06)/y:y<0?-3.960/y:99,z>0?(D-.08-4.700)/z:z<0?-4.620/z:99);p.setXYZ(i,x*q,4+y*q,4.700+z*q)}p.needsUpdate=true;
+    const c=cf.geometry.attributes.position;for(let i=0;i<220;i++){let y=c.getY(i)-d*(.35+i%7*.07);if(y<0||Math.hypot(c.getX(i)-me.x,c.getZ(i)-me.z)<1.400)y=H;c.setY(i,y)}c.needsUpdate=true});
+   const tube=(x,y,z,ry,w,h,l,color)=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const g=c.getContext('2d');g.textAlign='center';const wrap=(t,z)=>{g.font=`600 ${z}px Jost,"Century Gothic",sans-serif`;const o=[];let a='';for(const v of t.split(' ')){if(a&&g.measureText(a+' '+v).width>930){o.push(a);a=v}else a=a?a+' '+v:v}o.push(a);return o};
+     let z2=112,rows;do{rows=[];wrap('“'+l[0]+'”',z2).forEach(t=>rows.push([t,z2,color]));rows.push([l[1],z2*.5,'#ffffff']);if(l[2]){wrap('“'+l[2]+'”',z2*.86).forEach(t=>rows.push([t,z2*.86,'#ffe58a']));rows.push([l[3],z2*.5,'#ffffff'])}z2-=6}while((rows.reduce((a,[,q])=>a+q*1.2,0)>c.height-50||rows.some(([t,q])=>{g.font=`600 ${q}px Jost,sans-serif`;return g.measureText(t).width>960}))&&z2>34);
+     let yy=(c.height-rows.reduce((a,[,q])=>a+q*1.2,0))/2;for(const [t,q,k] of rows){yy+=q*1.2;g.font=`600 ${q}px Jost,"Century Gothic",sans-serif`;g.shadowColor=k;g.shadowBlur=28;g.fillStyle=k;g.fillText(t,512,yy-q*.25);g.shadowBlur=0;g.fillText(t,512,yy-q*.25)}
+     const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;const q=G(x,y,z);q.rotation.y=ry;box(w+.1,h+.1,.05,'#0c0616',0,0,0,q);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx,transparent:true}));m.position.z=.05;q.add(m)};
+   const nc=['#ff7ab8','#7fd4ff','#a8ff9a','#ffb45a'],Q=Math.PI/2;[[-3.900,3,.08,0],[0,3,.08,0],[3.900,3,.08,0],[-E+.08,2.900,2.300,Q],[-E+.08,2.900,5.300,Q],[-E+.08,2.900,8.200,Q],[E-.08,2.900,2.300,-Q],[E-.08,2.900,5.300,-Q],[E-.08,2.900,8.200,-Q],[-3.700,2.900,D-.08,Math.PI],[3.700,2.900,D-.08,Math.PI]].forEach(([x,y,z,a],i)=>tube(x,y,z,a,z>.1&&z<9?2.600:3.500,1.800,neon[i],nc[i%4]));
+   [{hair:'#120d10',style:'wave',coat:'#2a2630',shirt:'#050506',eye:'#4c9fd6',mouth:'smirk'},{hair:'#7a5330',style:'up',coat:'#3f5a70',mad:1},{hair:'#3a2017',style:'long',coat:'#a5202c',plain:1,mouth:'fangs',wide:1,eye:'#a80f22'},{hair:'#dcb055',style:'wave',coat:'#6d8ca0',shirt:'#c9dcec',mouth:'smile',eye:'#3f8f8a'},{hair:'#8a5a34',style:'short',coat:'#5f7a4c',plain:1,mouth:'smile'},{skin:'#6b4028',hair:'#170d08',style:'bald',coat:'#7a4a9a',shirt:'#e9e4da',mad:1,mouth:'smile',wide:1},{skin:'#8fb56a',hair:'#15110f',style:'flat',coat:'#4a3a34',brow:'#15110f',mad:1}].forEach((p,i)=>{
+    const g=G([-1.700,1.700,-3.500,3.500,-2.400,2.400,0][i],0,[3,3,4.300,4.300,5.500,5.500,1.900][i]),tx=new T.CanvasTexture(pic({d:'solo',p,m:['','']}));tx.encoding=T.sRGBEncoding;const m=new T.Mesh(new T.PlaneGeometry(1.900,1.900),new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.4,side:T.DoubleSide}));m.position.y=.97;g.add(m);
+    g.userData={id:'dancer'+i,now:1,s:1,act:()=>{fx.pop();spin[i]=performance.now();shout(lines[spoke++%lines.length])}};hits.push(g);anim.push(t=>{const b=calm?0:t/500+i*.13,u=(performance.now()-(spin[i]||-1e9))/700;m.position.y=.97+Math.abs(Math.sin(b*Math.PI))*.2;m.rotation.z=Math.sin(b*Math.PI)*.13;m.scale.x=Math.floor(b/2)%2?-1:1;g.rotation.y=Math.atan2(me.x-g.position.x,me.z-g.position.z)+(u<1?u*Math.PI*4:0)})});
+   for(const f of anim)f(1234,0)}
   grp.updateMatrixWorld(true);for(const o of grp.children){if(o.isLight||o.isPoints||(o.material&&o.material.transparent))continue;const b=new T.Box3().setFromObject(o);if(b.isEmpty())continue;const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<5&&d<5&&b.min.y<1.200&&b.max.y>.35)obs.push([b.min.x-.32,b.min.z-.32,b.max.x+.32,b.max.z+.32])}
  }else sc.fog=null;
  base=Math.max(H/2/Math.tan(cam.fov*Math.PI/360),W/2/(Math.tan(cam.fov*Math.PI/360)*r))*(wide?1.120:1.060);cam.updateProjectionMatrix();if(ren)ren.shadowMap.needsUpdate=true;
 }
 const size=()=>{if(live)ren.setSize(stage.clientWidth,stage.clientHeight,false);build()};new ResizeObserver(size).observe(stage);
 /* ---------- walking ---------- */
-let me={x:0,z:8.300,yaw:0,tilt:0},glide=null,keys={},steps=0,moved=0;
+let spin=[],spoke=0,me={x:0,z:8.300,yaw:0,tilt:0},glide=null,keys={},steps=0,moved=0;
 const spawn=()=>{me={x:0,z:8.300,yaw:0,tilt:0};glide=null},inside=(b,x,z)=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3];
 const step=(dx,dz)=>{const ok=(x,z)=>Math.abs(x)<W/2-.55&&z>.75&&z<RD-.75&&!obs.some(b=>inside(b,x,z)&&!inside(b,me.x,me.z)),d=Math.hypot(dx,dz);if(ok(me.x+dx,me.z))me.x+=dx;if(ok(me.x,me.z+dz))me.z+=dz;steps+=d;moved+=d;if(steps>1.150){steps=0;fx.step()}};
 const turnTo=(yaw,from)=>from+Math.atan2(Math.sin(yaw-from),Math.cos(yaw-from));
@@ -265,16 +293,18 @@ if(live){
   cam.position.set(me.x,2.250+(calm?0:Math.sin(steps/1.150*Math.PI*2)*.035+Math.sin(t/1700)*.012),me.z);cam.rotation.set(me.tilt,me.yaw,0,'YXZ');
   for(const [l,i,k] of flick){if(k!=null)l.emissiveIntensity=calm?.8:.35+.75*Math.abs(Math.sin(t/900+k*1.7));else l.intensity=calm?i:i*(.8+.2*Math.sin(t/90+l.position.x*9)+.1*Math.sin(t/37))}
   for(const h of hits){const s=(h.userData.s||1)*(h==hot?1.070:1);h.scale.setScalar(h.scale.x+(s-h.scale.x)*.2)}ren.render(sc,cam)};requestAnimationFrame(loop)}
-let walking=false;const walk=(to,then)=>{if(walking)return;walking=true;const open=()=>{fx.door();const t0=performance.now(),z=()=>{if(!walking)return;const u=Math.min(1,(performance.now()-t0)/750);if(live&&doorLeaf&&!calm)doorLeaf.rotation.y=u*1.500;if(u<1)requestAnimationFrame(z)};z();$('#fade').classList.add('on');setTimeout(()=>{walking=false;S.at=to;save();spawn();build();draw();playRoom();$('#fade').classList.remove('on');then&&then()},900)};approach('door',open)};
+let walking=false;const walk=(to,then)=>{if(walking)return;walking=true;const open=()=>{fx.door();const t0=performance.now(),z=()=>{if(!walking)return;const u=Math.min(1,(performance.now()-t0)/750);if(live&&doorLeaf&&!calm)doorLeaf.rotation.y=u*1.500;if(u<1)requestAnimationFrame(z)};z();$('#fade').classList.add('on');setTimeout(()=>{walking=false;S.at=to;save();spawn();build();draw();playRoom();$('#fade').classList.remove('on');then&&then()},900)};S.at==5?open():approach('door',open)};
 /* ---------- panels ---------- */
+let shT;const shout=t=>{const h=$('#shout');h.textContent=t;h.hidden=false;h.style.animation='none';void h.offsetWidth;h.style.animation='';clearTimeout(shT);shT=setTimeout(()=>h.hidden=true,4200)};
 const showEgg=id=>{fx.good();note(eggs[id][0],`<div class="card">${eggs[id][1]}</div>`)};
 function draw(){
- const n=S.at,R=rooms[n],left=R.q.filter((_,i)=>!has(n,i)).length,won=S.won.includes(n),got=S.sc.includes(n);
+ if(S.at==5){$('#room').textContent=disco.n;$('#goal').textContent='You won. Read the walls, and click the dancers.';$('#rooms').innerHTML='';$('#slots').innerHTML='';$('#main').textContent='Read letter';$('#main').className='';$('#main').disabled=false;return}
+ $('#shout').hidden=true;const n=S.at,R=rooms[n],left=R.q.filter((_,i)=>!has(n,i)).length,won=S.won.includes(n),got=S.sc.includes(n);
  $('#room').textContent=S.end?'You made it out':R.n;$('#rooms').innerHTML=rooms.map((_,i)=>`<i class="${S.sc.includes(i)?'y':i==n?'c':''}"></i>`).join('');
  $('#slots').innerHTML=R.q.map((q,i)=>`<button class="slot${has(n,i)?' on':''}" data-i="${i}" aria-label="Picture ${i+1}${has(n,i)?', letter '+L(q):''}">${has(n,i)?L(q):'?'}</button>`).join('');
  const m=$('#main');m.className='';m.disabled=false;
- if(!S.in){m.textContent='Start';m.className='ready'}else if(S.sc.length>4){m.textContent=S.end?'Read letter':'Front door';m.className='ready'}else if(got){m.textContent='Next room';m.className='ready'}else if(won){m.textContent='Clue'}else{m.textContent='Unlock';m.disabled=left>0;m.className=left?'':'ready'}
- $('#goal').textContent=S.end?'Happy birthday. The door is open.':S.sc.length>4?'Five scraps, one name. Open the front door.':got?'The door is open.':won?R.goal:left==5?'Look around and tap a picture. Every answer hides one gold letter.':left?`${left} ${left>1?'pictures':'picture'} left in this room.`:'Five letters in the wrong order. Unlock the room.';
+ if(!S.in){m.textContent='Start';m.className='ready'}else if(S.sc.length>4){m.textContent=S.end?'Disco':'Front door';m.className='ready'}else if(got){m.textContent='Next room';m.className='ready'}else if(won){m.textContent='Clue'}else{m.textContent='Unlock';m.disabled=left>0;m.className=left?'':'ready'}
+ $('#goal').textContent=S.end?'Happy birthday. The afterparty is open.':S.sc.length>4?'Five scraps, one name. Open the front door.':got?'The door is open.':won?R.goal:left==5?'Look around and tap a picture. Every answer hides one gold letter.':left?`${left} ${left>1?'pictures':'picture'} left in this room.`:'Five letters in the wrong order. Unlock the room.';
 }
 const show=h=>{$('#in').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},shut=()=>$('#dlg').close();
 const note=(t,p,b='Back to the room',f)=>{show(`<h2 id="ttl">${t}</h2>${p}<div class="row"><button class="btn" id="bk">${b}</button></div>`);$('#bk').onclick=()=>{shut();f&&f()};$('#bk').focus({preventScroll:true})};
@@ -315,10 +345,10 @@ function letter(){show(`<div class="letter"><h2 id="ttl">Happy birthday</h2>
 <p>You got out. Five rooms, twenty-five pictures and one very quiet coffin.</p>
 <p>This is where your own letter goes. Write it to the person you built the game for.</p>
 <p>The horrors were chasing you, but you were faster.</p>
-<div class="row" style="margin-top:12px"><button class="btn" id="pt">Back to the room</button></div></div>`);$('#pt').onclick=()=>{shut()}}
+<div class="row" style="margin-top:12px"><button class="btn" id="pt">${S.at==5?'Back to the party':'Go to the afterparty'}</button></div></div>`);$('#pt').onclick=()=>{shut();if(S.at!=5){S.end=1;walk(5)}}}
 function start(){ask({t:'You wake up',a:'TRAPPED',c:'<div class="card">You are in an attic that is not yours. It is snowing, something is ticking, and there are five locked rooms between you and the front door. Seven letters: you are…</div>',h:['Locked in. Stuck.','Like a mouse, if the mouse stepped on it.'],win(){S.in=1;save();draw();note('Correct, sadly',`<div class="card">${live?'Walk with W A S D. Look around with the arrow keys or by dragging. You can also click where you want to go. ':''}Someone hid a letter for you behind the front door. Every picture in here has a question. Turn the sound on.</div>`,'Look around')}})}
 $('#slots').onclick=e=>{const b=e.target.closest('.slot');if(b)S.in?approach(b.dataset.i,()=>clue(+b.dataset.i)):start()};
-$('#main').onclick=()=>{const n=S.at;if(!S.in)return start();if(S.sc.length>4)return S.end?letter():approach('door',front);if(S.sc.includes(n))return walk(n+1);if(S.won.includes(n))return note(pretty(rooms[n].word),`<div class="card">${rooms[n].goal}</div>`);lock()};
+$('#main').onclick=()=>{const n=S.at;if(!S.in)return start();if(n==5)return letter();if(S.sc.length>4)return S.end?walk(5):approach('door',front);if(S.sc.includes(n))return walk(n+1);if(S.won.includes(n))return note(pretty(rooms[n].word),`<div class="card">${rooms[n].goal}</div>`);lock()};
 $('#x').onclick=shut;$('#dlg').onclose=()=>{if(!$('#dlg').open){$('#in').innerHTML=''}};
 const boot=()=>{canv.clear();size();draw()};draw();boot();if(document.fonts)Promise.all([document.fonts.load('58px Anton'),document.fonts.load('700 40px "Bodoni Moda"')]).then(boot,()=>{});
 if(location.hash=='#letter')letter();else if(!S.in)start();
