@@ -2,6 +2,8 @@
 
 A 3D escape room you walk around in, in one web page. Five locked rooms, twenty-five pictures with a question behind each, and a disco if you get out.
 
+![The disco afterparty](docs/screenshots/10-disco.jpg)
+
 I made it as a birthday present. The jokes and the letter in this version are invented, so you can swap in your own.
 
 ## Run it
